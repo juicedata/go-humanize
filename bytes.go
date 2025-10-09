@@ -65,20 +65,47 @@ func logn(n, b float64) float64 {
 	return math.Log(n) / math.Log(b)
 }
 
+func countDigits(n int64) int {
+	digits := 0
+	for n != 0 {
+		n /= 10
+		digits += 1
+	}
+	return digits
+}
+
 func humanateBytes(s uint64, base float64, sizes []string) string {
 	if s < 10 {
 		return fmt.Sprintf("%d B", s)
 	}
+	minDigits := 3
 	e := math.Floor(logn(float64(s), base))
 	suffix := sizes[int(e)]
-	val := math.Floor(float64(s)/math.Pow(base, e)*10+0.5) / 10
-	f := "%.0f %s"
-	if val < 10 {
-		f = "%.1f %s"
+	rounding := math.Pow10(minDigits - 1)
+	val := math.Floor(float64(s)/math.Pow(base, e)*rounding+0.5) / rounding
+	ff := "%%.%df %%s"
+	digits := minDigits - countDigits(int64(val))
+	if digits < 0 {
+		digits = 0
 	}
-
+	f := fmt.Sprintf(ff, digits)
 	return fmt.Sprintf(f, val, suffix)
 }
+
+//func humanateBytes(s uint64, base float64, sizes []string) string {
+//	if s < 10 {
+//		return fmt.Sprintf("%d B", s)
+//	}
+//	e := math.Floor(logn(float64(s), base))
+//	suffix := sizes[int(e)]
+//	val := math.Floor(float64(s)/math.Pow(base, e)*10+0.5) / 10
+//	f := "%.0f %s"
+//	if val < 10 {
+//		f = "%.1f %s"
+//	}
+//
+//	return fmt.Sprintf(f, val, suffix)
+//}
 
 // Bytes produces a human readable representation of an SI size.
 //
